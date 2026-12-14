@@ -1,7 +1,7 @@
 ---
 titolo: Amici di letto
 locandina: /locandine/amici_di_letto_copertina.jpg
-voto: 4
+voto: 3.5
 quando: >-
   Appena uscito da una storia e giuri "stavolta niente di serio"? Guardalo, poi
   ne riparliamo
