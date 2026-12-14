@@ -17,5 +17,5 @@ tipo: film
 genere: Drammatico
 regista: David Fincher
 anno: 2010
-data: 2026-12-13
+data: 2026-12-14
 ---
