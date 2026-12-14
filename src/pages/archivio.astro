@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import Scheda from '../components/Scheda.astro';
+import { tutte } from '../lib/recensioni';
+const r = await tutte();
+const serie = r.some((x) => x.data.tipo === 'serie'); // il filtro Film/Serie compare solo quando c'è almeno una serie
+const generi = [...new Set(r.map((x) => x.data.genere))].sort();
+---
+<Base titolo="Tanerizzati">
+  <h1 class="pagina">Tanerizzati</h1>
+  <div class="filtri">
+    {serie && (
+      <div class="scelte" role="group" aria-label="Tipo" data-filtro="tipo">
+        <button type="button" data-valore="" aria-pressed="true">Tutti</button>
+        <button type="button" data-valore="film" aria-pressed="false">Film</button>
+        <button type="button" data-valore="serie" aria-pressed="false">Serie</button>
+      </div>
+    )}
+    <div class="scelte generi" role="group" aria-label="Genere" data-filtro="genere">
+      <button type="button" data-valore="" aria-pressed="true">Tutti</button>
+      {generi.map((g) => <button type="button" data-valore={g} aria-pressed="false">{g}</button>)}
+    </div>
+    <div class="tendine">
+    <label class="scelta-genere"><span class="nascosto">Genere</span>
+      <select id="genere">
+        <option value="">Tutti i generi</option>{generi.map((g) => <option>{g}</option>)}
+      </select> <span aria-hidden="true">▾</span>
+    </label>
+    <label class="scelta-voto">
+      <select id="voto" aria-label="Voto">
+        <option value="">Tutti i voti</option><option value="3">3 o più</option><option value="4">4 o più</option><option value="5">Solo 5</option>
+      </select> <span aria-hidden="true">▾</span>
+    </label>
+    </div>
+  </div>
+  <p id="vuoto" hidden>Nessuna tanerata con questi filtri.</p>
+  <div class="griglia">{r.map((x) => <Scheda r={x} />)}</div>
+  <nav class="pagine" aria-label="Pagine" hidden></nav>
+</Base>
+
+<script>
+  import { comparsa } from '../lib/comparsa';
+  const PER_PAGINA = 9;
+  const schede = [...document.querySelectorAll<HTMLElement>('.griglia .scheda')];
+  const pagine = document.querySelector<HTMLElement>('.pagine')!;
+  const scelte: Record<string, string> = { tipo: '', genere: '', voto: '' };
+  let pagina = 1;
+  const tendinaGenere = document.querySelector<HTMLSelectElement>('#genere')!;
+
+  const mostra = () => {
+    const trovate = schede.filter((s) =>
+      (!scelte.tipo || s.dataset.tipo === scelte.tipo) &&
+      (!scelte.genere || s.dataset.genere === scelte.genere) &&
+      Number(s.dataset.voto) >= Number(scelte.voto));
+    const totale = Math.ceil(trovate.length / PER_PAGINA);
+    const visibili = new Set(trovate.slice((pagina - 1) * PER_PAGINA, pagina * PER_PAGINA));
+    schede.forEach((s) => (s.hidden = !visibili.has(s)));
+    document.querySelector<HTMLElement>('#vuoto')!.hidden = trovate.length > 0;
+    pagine.hidden = totale <= 1;
+    pagine.replaceChildren(...Array.from({ length: totale }, (_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i + 1);
+      b.setAttribute('aria-label', `Pagina ${i + 1}`);
+      if (i + 1 === pagina) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', () => {
+        pagina = i + 1;
+        mostra();
+        document.querySelector('.filtri')!.scrollIntoView();
+      });
+      return b;
+    }));
+  };
+
+  document.querySelectorAll<HTMLElement>('.scelte').forEach((gruppo) =>
+    gruppo.addEventListener('click', (e) => {
+      const scelto = (e.target as HTMLElement).closest('button');
+      if (!scelto) return;
+      scelte[gruppo.dataset.filtro!] = scelto.dataset.valore!;
+      gruppo.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === scelto)));
+      if (gruppo.dataset.filtro === 'genere') tendinaGenere.value = scelto.dataset.valore!;
+      pagina = 1;
+      mostra();
+    }),
+  );
+  document.querySelector<HTMLSelectElement>('#voto')!.addEventListener('change', (e) => {
+    scelte.voto = (e.target as HTMLSelectElement).value;
+    pagina = 1;
+    mostra();
+  });
+  tendinaGenere.addEventListener('change', () => {
+    scelte.genere = tendinaGenere.value;
+    document.querySelectorAll<HTMLElement>('.generi button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.valore === scelte.genere)));
+    pagina = 1;
+    mostra();
+  });
+  mostra();
+  comparsa('.griglia .scheda');
+</script>

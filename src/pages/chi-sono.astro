@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+const domande = [
+  ['Chi sei?', 'Antonio, per tutti Taner.'],
+  ['A cosa serve Secondo Taner?', 'A scegliere un film, e l’occasione giusta per vederlo, in poco tempo.'],
+  ['Sei un critico?', 'No, per fortuna.'],
+  ['Cos’è una tanerata?', 'Una recensione che finisci prima di annoiarti.'],
+  ['Perché così corta?', 'Perché oggi l’attenzione è poca: scorriamo tutto e finiamo quasi niente. Una tanerata invece la finisci.'],
+  ['Quando escono?', 'Due a settimana.'],
+  ['E se non sono d’accordo?', 'Ok.'],
+];
+---
+<Base titolo="Chi sono">
+  <div class="chi">
+    <h1 class="pagina">Chi sono</h1>
+    <dl>{domande.map(([d, r]) => <div><dt>{d}</dt><dd>{r}</dd></div>)}</dl>
+    <a class="bottone" href="/archivio/">Vai ai tanerizzati →</a>
+  </div>
+</Base>

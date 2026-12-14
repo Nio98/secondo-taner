@@ -1,0 +1,12 @@
+---
+import Locandina from './Locandina.astro';
+import Voto from './Voto.astro';
+const { r } = Astro.props;
+---
+<article class="scheda" data-tipo={r.data.tipo} data-genere={r.data.genere} data-voto={r.data.voto}>
+  <a href={`/recensioni/${r.id}/`}>
+    <div class="quadro"><Locandina r={r} /><Voto voto={r.data.voto} /></div>
+    <p class="occhiello">{r.data.genere} — {r.data.anno}</p>
+    <h3>{r.data.titolo}</h3>
+  </a>
+</article>

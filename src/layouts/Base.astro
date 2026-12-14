@@ -1,0 +1,44 @@
+---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource/instrument-serif/latin-400.css';
+import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/dm-mono/latin-400.css';
+import '../styles.css';
+import logo from '../../public/brand/logo-trasparente.svg?raw';
+const { titolo, descrizione = 'Due tanerate a settimana su film e serie TV.', apertura = false } = Astro.props;
+// Voce del menu da evidenziare (le singole tanerate stanno sotto "Tanerizzati")
+const percorso = Astro.url.pathname.replace(/\/?$/, '/');
+const qui = percorso.startsWith('/recensioni/') ? '/archivio/' : percorso;
+const voci = [['/', 'Home'], ['/archivio/', 'Tanerizzati'], ['/chi-sono/', 'Chi sono']];
+const anteprima = new URL('/brand/condivisione.png', Astro.site);
+const completo = titolo ? `${titolo} · Secondo Taner` : 'Secondo Taner · Tanerate su film e serie';
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{completo}</title>
+    <meta name="description" content={descrizione} />
+    <meta property="og:title" content={completo} />
+    <meta property="og:description" content={descrizione} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={anteprima} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Secondo Taner" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#100E22" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png" />
+  </head>
+  <body>
+    <header class="testata">
+      <nav>{voci.map(([href, nome]) => <a href={href} aria-current={qui === href ? 'page' : undefined}>{nome}</a>)}</nav>
+      <a class={apertura ? 'sigla' : 'sigla interna'} href="/" role="img" aria-label="Secondo Taner" set:html={logo} />
+    </header>
+    <div class="fascia"><div class="nastro" aria-hidden="true"><div>{[0, 1].map(() => <span>{'Due tanerate a settimana ✦ Niente giri di parole ✦ Spoiler al minimo ✦ Il cinema, a modo mio ✦ '.repeat(6)}</span>)}</div></div></div>
+    <main><slot /></main>
+    <footer><small>© {new Date().getFullYear()} Secondo Taner</small></footer>
+  </body>
+</html>

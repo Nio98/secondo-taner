@@ -1,0 +1,31 @@
+# Modulo per caricare le tanerate da https://app.pagescms.org
+media:
+  input: public/locandine
+  output: /locandine
+
+content:
+  - name: tanerate
+    label: Tanerate
+    type: collection
+    path: src/content/recensioni
+    filename: '{primary}.md'
+    view:
+      primary: titolo
+      fields: [titolo, voto, data]
+      default: { sort: data, order: desc }
+    fields:
+      - { name: titolo, label: Titolo, type: string, required: true }
+      - { name: locandina, label: Copertina, type: image, options: { rename: safe, extensions: [jpg, jpeg, png, webp] } }
+      - { name: voto, label: "Voto (da 0.5 a 5, a passi di 0.5)", type: number, required: true }
+      - { name: quando, label: "Quando guardarlo?", type: text }
+      - { name: trama, label: Trama, type: text }
+      - { name: piace, label: Cosa piace, type: text }
+      - { name: non_piace, label: Cosa non piace, type: text }
+      - { name: per_chi, label: "Per chi è", type: text }
+      - { name: in_breve, label: In due parole, type: text }
+      - { name: tipo, label: "Film o serie", type: select, required: true, options: { values: [film, serie] } }
+      - { name: genere, label: "Genere (es. Drammatico)", type: string, required: true }
+      - { name: regista, label: Regista, type: string, required: true }
+      - { name: anno, label: Anno di uscita, type: number, required: true }
+      - { name: data, label: Data di pubblicazione, type: date, required: true }
+      - { name: sommario, label: "Frase sotto il titolo (facoltativa)", type: string }

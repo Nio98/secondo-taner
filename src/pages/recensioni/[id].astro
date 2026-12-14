@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Locandina from '../../components/Locandina.astro';
+import Voto from '../../components/Voto.astro';
+import { tutte, dataIt } from '../../lib/recensioni';
+
+export async function getStaticPaths() {
+  return (await tutte()).map((r) => ({ params: { id: r.id }, props: { r } }));
+}
+const { r } = Astro.props;
+const { Content } = await render(r);
+const punti = [
+  ['Trama', r.data.trama],
+  ['Cosa piace', r.data.piace],
+  ['Cosa non piace', r.data.non_piace],
+  ['Per chi è', r.data.per_chi],
+  ['In due parole', r.data.in_breve],
+].filter(([, testo]) => testo);
+---
+<Base titolo={r.data.titolo} descrizione={r.data.sommario || undefined}>
+  <article class="articolo">
+    <header>
+      <p class="occhiello">{r.data.genere} — {dataIt(r.data.data)}</p>
+      <h1>{r.data.titolo}</h1>
+      <p class="sommario">{r.data.sommario}</p>
+    </header>
+    <aside>
+      <div class="manifesto"><Locandina r={r} /><Voto voto={r.data.voto} /></div>
+      <p class="scheda-tecnica">Regia: {r.data.regista}<br />Anno: {r.data.anno}</p>
+    </aside>
+    <div class="testo">
+      {r.data.quando && (
+        <section class="quando" aria-labelledby="quando">
+          <h2 id="quando">Quando guardarlo?</h2>
+          <p>{r.data.quando}</p>
+        </section>
+      )}
+      <ul>{punti.map(([nome, testo]) => <li><strong>{nome}</strong> {testo}</li>)}</ul>
+      <Content />
+    </div>
+  </article>
+</Base>

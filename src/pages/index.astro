@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Scheda from '../components/Scheda.astro';
+import Locandina from '../components/Locandina.astro';
+import Voto from '../components/Voto.astro';
+import { tutte, dataIt } from '../lib/recensioni';
+const [prima, ...altre] = await tutte();
+---
+<Base apertura>
+  {prima ? (
+    <article class="apertura">
+      <a href={`/recensioni/${prima.id}/`}>
+        <div class="manifesto"><Locandina r={prima} /><Voto voto={prima.data.voto} /></div>
+        <div class="strillo">
+          <p class="occhiello">Appena tanerizzato — {dataIt(prima.data.data)}</p>
+          <h1>{prima.data.titolo}</h1>
+          <p class="sommario">{prima.data.sommario}</p>
+          <span class="bottone">Leggi la tanerata →</span>
+        </div>
+      </a>
+    </article>
+  ) : <p>Presto la prima tanerata.</p>}
+  {altre.length > 0 && (
+    <section aria-labelledby="visti">
+      <div class="testa-carosello">
+        <h2 class="titoletto" id="visti">Già visti <em>&amp; tanerizzati</em></h2>
+        <div class="frecce" hidden>
+          <button type="button" data-verso="-1" aria-label="Film precedenti">←</button>
+          <button type="button" data-verso="1" aria-label="Film successivi">→</button>
+        </div>
+      </div>
+      <div class="carosello" tabindex="0">{altre.slice(0, 8).map((r) => <Scheda r={r} />)}</div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { comparsa } from '../lib/comparsa';
+  comparsa('.testa-carosello .titoletto, .carosello .scheda');
+
+  const riga = document.querySelector<HTMLElement>('.carosello');
+  const frecce = document.querySelector<HTMLElement>('.frecce');
+  if (riga && frecce) {
+    const controlla = () => (frecce.hidden = riga.scrollWidth <= riga.clientWidth + 1);
+    new ResizeObserver(controlla).observe(riga);
+    frecce.querySelectorAll('button').forEach((b) =>
+      b.addEventListener('click', () => riga.scrollBy({ left: Number(b.dataset.verso) * riga.clientWidth * 0.8, behavior: 'smooth' })),
+    );
+  }
+</script>

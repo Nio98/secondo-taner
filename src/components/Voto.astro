@@ -1,0 +1,5 @@
+---
+const { voto } = Astro.props;
+const testo = String(voto).replace('.', ',');
+---
+<span class="voto" role="img" aria-label={`Voto ${testo} su 5`}><b aria-hidden="true">{testo}</b><i aria-hidden="true">/5</i></span>

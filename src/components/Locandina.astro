@@ -1,0 +1,6 @@
+---
+const { r } = Astro.props;
+---
+{r.data.locandina
+  ? <img class="locandina" src={r.data.locandina} alt={`Locandina di ${r.data.titolo}`} loading="lazy" />
+  : <div class="locandina vuota" aria-hidden="true"><small>{r.data.genere}</small><b>{r.data.titolo}</b><small>{r.data.anno}</small></div>}
